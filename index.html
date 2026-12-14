@@ -6459,12 +6459,25 @@ async function _lerEmailjsCfg(){
   let c=null; try{ c=await _restGetStrict('config/emailjs'); }catch(e){ try{ c=await dbGet('config/emailjs'); }catch(e2){} }
   return (c&&c.serviceId&&c.templateId&&c.publicKey)?c:null;
 }
+let _ultimoErroEmail='';
 async function _enviarEmailJS(cfg,params){
-  const r=await fetchComTimeout('https://api.emailjs.com/api/v1.0/email/send',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({service_id:cfg.serviceId,template_id:cfg.templateId,user_id:cfg.publicKey,template_params:params})
-  },12000);
-  return !!(r&&r.ok);
+  _ultimoErroEmail='';
+  let r=null;
+  try{
+    r=await fetchComTimeout('https://api.emailjs.com/api/v1.0/email/send',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({service_id:cfg.serviceId,template_id:cfg.templateId,user_id:cfg.publicKey,template_params:params})
+    },12000);
+  }catch(e){
+    _ultimoErroEmail='sem resposta do EmailJS ('+((e&&e.name)||'erro de rede')+')';
+    try{console.warn('[PEN] EmailJS:',_ultimoErroEmail);}catch(_){}
+    return false;
+  }
+  if(r&&r.ok) return true;
+  let txt=''; try{ txt=(await r.text()||'').slice(0,160); }catch(e){}
+  _ultimoErroEmail='EmailJS HTTP '+(r?r.status:'?')+(txt?': '+txt:'');
+  try{console.warn('[PEN] EmailJS:',_ultimoErroEmail);}catch(_){}
+  return false;
 }
 
 // ---- recuperação por e-mail: gera link de uso único (token guardado só como hash) ----
@@ -6475,7 +6488,10 @@ async function _enviarLinkEmail(email,vinc,cfg){
   if(ex&&ex.createdAt&&(Date.now()-ex.createdAt)<120000) return true;
   const token=_novoToken();
   const agora=Date.now();
-  await dbSet('resetTokens/'+chave,{tokenHash:await _sha256hex(token),createdAt:agora,exp:agora+30*60*1000},{throwOnFail:true});
+  _ultimoErroEmail='';
+  try{
+    await dbSet('resetTokens/'+chave,{tokenHash:await _sha256hex(token),createdAt:agora,exp:agora+30*60*1000},{throwOnFail:true});
+  }catch(e){ _ultimoErroEmail='não foi possível gravar o token no Firebase (regras do banco?)'; throw e; }
   const prim=sortByCargoTitular(vinc.slice())[0]||vinc[0];
   const link=_urlBase()+'?reset='+encodeURIComponent(token)+'&e='+encodeURIComponent(email);
   let ok=false;
@@ -6484,15 +6500,19 @@ async function _enviarLinkEmail(email,vinc,cfg){
   return ok;
 }
 // ---- fallback: pedido para a COPEN-FT atender ----
-async function _criarPedidoCopen(email,vinc){
+async function _criarPedidoCopen(email,vinc,motivo){
   let reqs=null; try{ reqs=await dbGet('resetRequests'); }catch(e){}
-  const jaPendente=reqs&&typeof reqs==='object'&&Object.values(reqs).some(r=>r&&r.status==='pendente'&&_normEmail(r.email)===email);
-  if(jaPendente) return true;
+  const pendEntry=(reqs&&typeof reqs==='object')?Object.entries(reqs).find(([i,r])=>r&&r.status==='pendente'&&_normEmail(r.email)===email):null;
+  if(pendEntry){
+    // já existe pedido pendente: apenas registra o motivo da última falha de envio
+    if(motivo){ try{ await dbSet('resetRequests/'+pendEntry[0]+'/motivo',String(motivo).slice(0,220)); }catch(e){} }
+    return true;
+  }
   const prim=sortByCargoTitular(vinc.slice())[0]||vinc[0];
   const nid=await dbPush('resetRequests',{
     email, nome:prim.nome||'',
     siglas:[...new Set(vinc.map(g=>String(g.sigla||'').trim()).filter(Boolean))],
-    createdAt:Date.now(), status:'pendente'
+    createdAt:Date.now(), status:'pendente', motivo:motivo?String(motivo).slice(0,220):''
   });
   try{ const v=await _restGetStrict('resetRequests/'+nid); return !!v; }catch(e){ return false; }
 }
@@ -6515,7 +6535,7 @@ async function enviarEsqueciSenha(){
       if(cfg){ try{ enviado=await _enviarLinkEmail(email,vinc,cfg); }catch(e){ enviado=false; } }
       if(!enviado){
         // Sem e-mail configurado (ou falha no envio): avisa a COPEN-FT
-        const ok=await _criarPedidoCopen(email,vinc);
+        const ok=await _criarPedidoCopen(email,vinc,cfg?(_ultimoErroEmail||'falha no envio do e-mail'):'envio por e-mail não configurado');
         if(!ok){
           err.textContent='Não foi possível enviar a solicitação agora. Verifique sua conexão e tente novamente.';
           btn.disabled=false; btn.textContent='📨 Enviar solicitação';
@@ -6611,7 +6631,7 @@ async function testarEmailjsCfg(){
   if(!cfg.serviceId||!cfg.templateId||!cfg.publicKey){ toast('Preencha os três campos antes de testar.','err'); return; }
   let ok=false;
   try{ ok=await _enviarEmailJS(cfg,{to_email:copenCfg.email,to_name:copenCfg.nome||'COPEN-FT',reset_link:_urlBase()+'?teste=1',expires_min:30}); }catch(e){}
-  toast(ok?('E-mail de teste enviado para '+copenCfg.email+'.'):'Falha no envio. Confira Service ID, Template ID, Public Key e o domínio permitido no EmailJS.',ok?'ok':'err');
+  toast(ok?('E-mail de teste enviado para '+copenCfg.email+'.'):('Falha no envio'+(_ultimoErroEmail?' ('+_ultimoErroEmail+')':'')+'. Confira Service ID, Template ID, Public Key e o domínio permitido no EmailJS.'),ok?'ok':'err');
 }
 
 // ---------- COPEN-FT: lista de pedidos ----------
@@ -6634,7 +6654,7 @@ async function renderResetRequests(avisar){
   document.getElementById('reset-count').textContent=pend.length;
   tb.innerHTML=pend.map(([id,r])=>`<tr>
     <td><strong>${esc(r.nome)}</strong></td>
-    <td style="font-size:.8rem">${esc(r.email)}</td>
+    <td style="font-size:.8rem">${esc(r.email)}${r.motivo?'<div style="color:#b45309;font-size:.72rem;margin-top:.15rem">⚠ e-mail não enviado: '+esc(r.motivo)+'</div>':''}</td>
     <td>${(r.siglas||[]).map(x=>'<span class="badge b-gray">'+esc(x)+'</span>').join(' ')||'—'}</td>
     <td style="font-size:.78rem">${r.createdAt?new Date(r.createdAt).toLocaleString('pt-BR'):'—'}</td>
     <td><div class="tda">
