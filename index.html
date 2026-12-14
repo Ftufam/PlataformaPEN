@@ -1758,8 +1758,18 @@ async function restGet(p){
     return j;
   }catch{return null;}
 }
+let _ultimoErroRest='';
 async function restPut(p,v){
-  try{const r=await fetchComTimeout(DB_REST+'/'+p+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)},8000);return r.ok;}catch{return false;}
+  _ultimoErroRest='';
+  try{
+    const r=await fetchComTimeout(DB_REST+'/'+p+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)},8000);
+    if(!r.ok){
+      let t=''; try{ t=(await r.text()||'').slice(0,120); }catch(e){}
+      _ultimoErroRest='Firebase HTTP '+r.status+(t?' '+t:'');
+      try{console.warn('[PEN] restPut',p,_ultimoErroRest);}catch(_){}
+    }
+    return r.ok;
+  }catch(e){ _ultimoErroRest='sem resposta do Firebase ('+((e&&e.name)||'rede')+')'; return false; }
 }
 async function restDelete(p){
   try{await fetchComTimeout(DB_REST+'/'+p+'.json',{method:'DELETE'},8000);}catch{}
@@ -1793,7 +1803,7 @@ async function dbSet(p,v,opts){
     try{await db.ref(p).set(v);return true;}catch{}
   }
   if(opts.throwOnFail){
-    throw new Error('dbSet: gravação não confirmada no servidor para "'+p+'"');
+    throw new Error('dbSet: gravação não confirmada no servidor para "'+p+'"'+(_ultimoErroRest?' — '+_ultimoErroRest:''));
   }
   return false;
 }
@@ -6491,7 +6501,7 @@ async function _enviarLinkEmail(email,vinc,cfg){
   _ultimoErroEmail='';
   try{
     await dbSet('resetTokens/'+chave,{tokenHash:await _sha256hex(token),createdAt:agora,exp:agora+30*60*1000},{throwOnFail:true});
-  }catch(e){ _ultimoErroEmail='não foi possível gravar o token no Firebase (regras do banco?)'; throw e; }
+  }catch(e){ _ultimoErroEmail='não foi possível gravar o token no Firebase'+(_ultimoErroRest?' ('+_ultimoErroRest+')':''); throw e; }
   const prim=sortByCargoTitular(vinc.slice())[0]||vinc[0];
   const link=_urlBase()+'?reset='+encodeURIComponent(token)+'&e='+encodeURIComponent(email);
   let ok=false;
@@ -6712,7 +6722,7 @@ async function descartarPedidoSenha(reqId){
   const r=_resetReqs[reqId]; if(!r) return;
   if(!confirm('Descartar a solicitação de '+(r.nome||r.email)+'? A senha dele não será alterada.')) return;
   try{ await dbSet('resetRequests/'+reqId, {...r,status:'descartada',descartadaEm:Date.now()}, {throwOnFail:true}); }
-  catch(e){ toast('Não foi possível descartar agora. Tente novamente.','err'); return; }
+  catch(e){ toast('Não foi possível descartar agora ('+((_ultimoErroRest)||'gravação não confirmada')+'). Tente novamente.','err'); return; }
   renderResetRequests();
 }
 
