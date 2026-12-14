@@ -753,8 +753,8 @@ tbody tr:hover td{background:#f4f9f6}
 <button class="btn" onclick="copenManutencao()"
   title="Recuperar locais, ver conflitos e desfazer alterações"
   style="background:#dcfce7;color:#14532d;border:1.5px solid #86efac;font-weight:700;font-size:.79rem">🛟 Recuperação</button>
-<button class="btn" onclick="gerarHTMLEnsalamentoGeral()" title="Gerar a página pública do ensalamento geral para download"
-  style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;font-weight:700;font-size:.79rem">🌐 CRIAR HTML DO ENSALAMENTO GERAL</button>
+<button class="btn" onclick="gerarHTMLEnsalamentoGeral('github')" title="Atualiza no GitHub a HTML pública do ensalamento geral (arquivo único, sempre o mesmo)"
+  style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;font-weight:700;font-size:.79rem">🔄 ATUALIZAR A HTML GERAL</button>
 <button class="btn be" id="cens-btn-add" onclick="copenEnsalarAddRow()" style="display:none">➕ NOVA DISCIPLINA</button>
 <!-- Diretrizes (shared dropdown) -->
 <div id="cens-dir-dropdown" style="position:relative;display:inline-block">
@@ -1274,12 +1274,46 @@ tbody tr:hover td{background:#f4f9f6}
 <ol style="margin:.5rem 0 0 1.1rem;line-height:1.55">
 <li>Crie uma conta gratuita em <b>emailjs.com</b> e, em <b>Email Services</b>, conecte o e-mail remetente (Gmail, Outlook…).</li>
 <li>Em <b>Email Templates</b>, crie um modelo com <b>To Email</b> = <code>{{to_email}}</code> e, no texto, use <code>{{to_name}}</code>, <code>{{reset_link}}</code> e <code>{{expires_min}}</code>.</li>
-<li>Em <b>Account › Security</b>, restrinja o uso ao domínio onde a Plataforma está publicada.</li>
+<li>(Opcional, recurso pago do EmailJS) Em <b>Account › Security</b>, restrinja o uso ao domínio da Plataforma.</li>
 <li>Copie o Service ID, o Template ID e a Public Key para os campos acima e clique em Salvar.</li>
 </ol></details>
 <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">
 <button class="btn bi" onclick="salvarEmailjsCfg()">💾 Salvar</button>
 <button class="btn bg" onclick="testarEmailjsCfg()">📨 Enviar e-mail de teste para a COPEN-FT</button>
+</div>
+</div>
+<!-- Card: Publicação automática no GitHub -->
+<div class="card" style="margin-top:1.1rem">
+<div class="chdr">
+<div class="ctitle"><span class="cico ci-am">🚀</span> Publicação automática no GitHub</div>
+</div>
+<p style="font-size:.82rem;color:var(--t3);margin-bottom:.8rem">Permite que os botões <b>Atualizar a HTML geral</b> (Ensalar) e <b>Atualizar HTML no GitHub</b> (Relatórios › Ocupação por Turno) gravem a página direto no repositório, sem baixar e subir arquivos. O token fica <b>somente neste navegador</b>: não vai para o banco de dados nem para as páginas geradas.</p>
+<div class="fg"><label>Token de acesso do GitHub (fine-grained)</label><input id="cfg-gh-token" type="password" placeholder="github_pat_…" autocomplete="new-password"/></div>
+<div id="cfg-gh-status" style="font-size:.78rem;color:var(--t3);margin:-.2rem 0 .7rem"></div>
+<details style="margin:.2rem 0 .9rem;font-size:.8rem;color:var(--t3)"><summary style="cursor:pointer;font-weight:700">Como criar o token (1x)</summary>
+<ol style="margin:.5rem 0 0 1.1rem;line-height:1.55">
+<li>Entre no GitHub com a conta que administra os repositórios e abra <b>Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token</b>.</li>
+<li><b>Resource owner:</b> Ftufam (a organização). <b>Expiration:</b> escolha um prazo (ex.: 1 ano).</li>
+<li><b>Repository access › Only select repositories:</b> marque só <code>PlataformaPEN</code> e <code>COPEN-FT_OcupacaodosEspacosdaFT2026_2_V2</code>.</li>
+<li><b>Permissions › Repository permissions › Contents:</b> <code>Read and write</code>. Nenhuma outra permissão.</li>
+<li>Clique em <b>Generate token</b>, copie o texto (começa com <code>github_pat_</code>), cole acima e clique em Salvar. Se a organização exigir aprovação do token, um administrador precisa aprová-lo.</li>
+</ol></details>
+<div style="font-weight:700;font-size:.82rem;margin:.2rem 0 .3rem">Ensalamento geral (botão na aba Ensalar)</div>
+<div class="fgrid">
+<div class="fg"><label>Repositório</label><input id="cfg-gh-e-repo" placeholder="Ftufam/PlataformaPEN" autocomplete="off"/></div>
+<div class="fg"><label>Arquivo (nome fixo)</label><input id="cfg-gh-e-path" placeholder="ensalamento.html" autocomplete="off"/></div>
+<div class="fg"><label>Ramo</label><input id="cfg-gh-e-ramo" placeholder="main" autocomplete="off"/></div>
+</div>
+<div style="font-weight:700;font-size:.82rem;margin:.5rem 0 .3rem">Ocupação dos espaços (Relatórios › Ocupação por Turno)</div>
+<div class="fgrid">
+<div class="fg"><label>Repositório</label><input id="cfg-gh-o-repo" placeholder="Ftufam/COPEN-FT_Ocupacao…" autocomplete="off"/></div>
+<div class="fg"><label>Arquivo (nome fixo)</label><input id="cfg-gh-o-path" placeholder="index.html" autocomplete="off"/></div>
+<div class="fg"><label>Ramo</label><input id="cfg-gh-o-ramo" placeholder="main" autocomplete="off"/></div>
+</div>
+<div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.4rem">
+<button class="btn bi" onclick="salvarGhCfg()">💾 Salvar</button>
+<button class="btn bg" onclick="testarGhCfg()">🔎 Testar acesso aos repositórios</button>
+<button class="btn br btn-sm" onclick="removerGhToken()">Remover token deste navegador</button>
 </div>
 </div>
 </div>
@@ -2266,6 +2300,7 @@ function showArea(name){
     _s('cfg-nome',copenCfg.nome||'COPEN-FT');
     _s('cfg-email',copenCfg.email||'copenft@ufam.edu.br');
     if(typeof carregarEmailjsCfgUI==='function') carregarEmailjsCfgUI();
+    if(typeof carregarGhCfgUI==='function') carregarGhCfgUI();
     // Pre-populate manual ref fields if already saved
     _s('cfg-ref-ano-manual', prazosData.refAno||'');
     _s('cfg-ref-sem-manual', prazosData.refSem||'');
@@ -3931,9 +3966,12 @@ function relRenderOcupacao(rows){
     `<button class="btn" onclick="relOcupacaoExcel()" title="Baixar a ocupação em planilha Excel"
        style="background:#e8f5e9;color:#1b5e20;border:1.5px solid #a5d6a7;font-weight:700;font-size:.76rem;margin-left:.5rem">
        📊 Baixar Excel</button>
-     <button class="btn" onclick="relOcupacaoHTMLFile()" title="Gerar página interativa para consulta e filtros"
+     <button class="btn" onclick="relOcupacaoHTMLFile('github')" title="Atualiza no GitHub a HTML interativa da ocupação (arquivo único, sempre o mesmo)"
+       style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;font-weight:700;font-size:.76rem;margin-left:.4rem">
+       🔄 Atualizar HTML no GitHub</button>
+     <button class="btn" onclick="relOcupacaoHTMLFile('download')" title="Baixar uma cópia da página interativa (sem publicar)"
        style="background:#e3f2fd;color:#0d47a1;border:1.5px solid #90caf9;font-weight:700;font-size:.76rem;margin-left:.4rem">
-       🖥️ Gerar HTML interativo</button>`;
+       🖥️ Baixar HTML interativo</button>`;
   const controls=`<div class="fwrap" style="margin-bottom:.75rem"><label style="font-weight:600;margin-right:.4rem">TURNO:</label><select id="${_turnoId}" onchange="${_ocupAction}" style="font-size:.8rem;padding:.35rem .7rem;border:1.5px solid var(--bd);border-radius:7px"><option ${turno==='Todos'?'selected':''}>Todos</option><option ${turno==='Matutino'?'selected':''}>Matutino</option><option ${turno==='Vespertino'?'selected':''}>Vespertino</option><option ${turno==='Noturno'?'selected':''}>Noturno</option></select>${_btnsExport}</div>`;
   if(!slots.length||!locais.length){relEl('rel-output').innerHTML=controls+relOccTable(['Local','TaxaOc','Capacidade'],[]);return;}
   const header=['Local','TaxaOc','Capacidade'].concat(slots);
@@ -4240,20 +4278,32 @@ function _ensUnicos(arr, campo){
   return out.sort(function(a,b){ return a.localeCompare(b,'pt-BR',{numeric:true}); });
 }
 
-async function gerarHTMLEnsalamentoGeral(){
+// modo 'github' (padrão): atualiza o arquivo único no GitHub, usando o semestre vigente.
+// modo 'download': cópia local, com escolha do semestre (uso excepcional).
+async function gerarHTMLEnsalamentoGeral(modo){
+  modo = (modo === 'download') ? 'download' : 'github';
   try{
     if(!(typeof currentUser!=='undefined' && currentUser && currentUser.role==='copen')){
       toast('Recurso exclusivo da COPEN-FT.','err'); return;
     }
+    if(modo === 'github' && _ghOcupado){ toast('Já há uma publicação em andamento. Aguarde.','warn'); return; }
     var opcoes = await _ocupSemestresDisponiveis();
     if(!opcoes.length){ toast('Nenhum ensalamento disponível.','err'); return; }
-    var escolha = await _ocupEscolherSemestre(opcoes);
+    var escolha = (modo === 'download') ? await _ocupEscolherSemestre(opcoes) : _ocupSemestreVigente(opcoes);
     if(!escolha) return;
 
     // Sem segunda pergunta: usa o link do painel de ocupação já cadastrado
     // para este semestre, se houver. Não havendo, o cartão da página pública
     // abre o painel interno de ocupação.
     var linkOcup = await _ocupLinkPainelSalvo(escolha.anosem);
+    if(!linkOcup){
+      // Sem link informado à mão: se a ocupação já foi publicada pela Plataforma, aponta para ela
+      try{
+        var _cg = await _ghCfg();
+        var _ult = await dbGet('config/publicacao/ocup/ultimo');
+        if(_ult && !_ghValidar(_cg.ocup)) linkOcup = _ghUrlPublica(_cg.ocup);
+      }catch(e){}
+    }
 
     var registros = await _ocupRegistrosDoSemestre(escolha);
     if(!registros.length){ toast('Nenhum registro em ' + escolha.anosem + '.','err'); return; }
@@ -4427,17 +4477,21 @@ async function gerarHTMLEnsalamentoGeral(){
     // downloads, que já levou o arquivo errado a ser publicado.
     var nomeArq = 'ensalamento-geral-' + String(semestre).replace('/','-')
                 + '-' + String(ver).toLowerCase() + '.html';
-    var url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-    var a = document.createElement('a');
-    a.href = url; a.download = nomeArq;
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1500);
-    _ocupCaixaPublicar(nomeArq, 'Ensalamento Geral · ' + semestre + ' · ' + ver, url);
-
-    toast('Ensalamento geral gerado: ' + nomeArq + ' · ' + semestre + ' - ' + ver
-      + ' · ' + dados.length + ' turma(s) em ' + _ensUnicos(dados,'LOCAL').length + ' local(is)'
-      + (linkOcup ? ' · Ocupação dos Espaços aponta para o link informado'
-                  : ' · Ocupação dos Locais usará o painel interno'), 'ok');
+    var resumo = dados.length + ' turma(s) em ' + _ensUnicos(dados,'LOCAL').length + ' local(is)'
+      + (linkOcup ? ' · Ocupação dos Espaços aponta para ' + (/github\.io/.test(linkOcup) ? 'a página publicada' : 'o link informado')
+                  : ' · Ocupação dos Locais usará o painel interno');
+    if(modo === 'download'){
+      var url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+      var a = document.createElement('a');
+      a.href = url; a.download = nomeArq;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1500);
+      _ocupCaixaPublicar(nomeArq, 'Ensalamento Geral · ' + semestre + ' · ' + ver, url);
+      toast('Ensalamento geral gerado: ' + nomeArq + ' · ' + semestre + ' - ' + ver + ' · ' + resumo, 'ok');
+    }else{
+      var rp = await _ghPublicarUI('ensal', html, 'Ensalamento geral ' + semestre + ' · ' + ver, nomeArq);
+      if(rp && rp.ok) toast('Ensalamento geral atualizado: ' + semestre + ' - ' + ver + ' · ' + resumo, 'ok');
+    }
     var semCoord = dados.filter(function(r){ return !r.LAT || !r.LONG; }).length;
     if(semCoord){
       toast(semCoord + ' registro(s) sem coordenada — aparecerão como '
@@ -4449,6 +4503,265 @@ async function gerarHTMLEnsalamentoGeral(){
     console.warn('gerarHTMLEnsalamentoGeral:', e);
     toast('Não foi possível gerar o HTML do ensalamento geral.','err');
   }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PUBLICAÇÃO AUTOMÁTICA NO GITHUB  (somente COPEN-FT)
+// Em vez de baixar o .html e subir à mão, a Plataforma grava o arquivo
+// direto no repositório, pela API do GitHub. Um único arquivo por
+// publicação, com nome fixo — independente de ano/semestre.
+// O token de acesso fica SOMENTE neste navegador (localStorage); nunca vai
+// para o Firebase nem para dentro das páginas geradas.
+// ═══════════════════════════════════════════════════════════════
+var _GH_PADRAO = {
+  ensal: { repo:'Ftufam/PlataformaPEN', caminho:'ensalamento.html', ramo:'main' },
+  ocup:  { repo:'Ftufam/COPEN-FT_OcupacaodosEspacosdaFT2026_2_V2', caminho:'index.html', ramo:'main' }
+};
+var _ghOcupado = false;
+function _ghToken(){ try{ return (localStorage.getItem('pen_gh_token')||'').trim(); }catch(e){ return ''; } }
+function _ghGuardarToken(t){
+  try{ if(t) localStorage.setItem('pen_gh_token', t); else localStorage.removeItem('pen_gh_token'); return true; }
+  catch(e){ return false; }
+}
+async function _ghCfg(){
+  var c = null;
+  try{ c = await dbGet('config/publicacao'); }catch(e){}
+  if(!c || typeof c !== 'object') c = (typeof LS==='function' ? LS('config/publicacao') : null) || {};
+  return {
+    ensal: Object.assign({}, _GH_PADRAO.ensal, c.ensal||{}),
+    ocup:  Object.assign({}, _GH_PADRAO.ocup,  c.ocup||{})
+  };
+}
+function _ghValidar(c){
+  var repo = String(c.repo||'').trim(), p = String(c.caminho||'').trim(), ramo = String(c.ramo||'').trim();
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))
+    return 'Repositório inválido. Use o formato dono/nome (ex.: Ftufam/PlataformaPEN).';
+  if(!p || p.charAt(0)==='/' || p.indexOf('..')>=0 || !/^[A-Za-z0-9_.\-\/]+$/.test(p) || !/\.html?$/i.test(p))
+    return 'Caminho do arquivo inválido. Use algo como ensalamento.html (sempre terminando em .html).';
+  if(!/^[A-Za-z0-9_.\-\/]+$/.test(ramo)) return 'Ramo inválido (normalmente "main").';
+  // Proteção: nunca sobrescrever o index.html da própria Plataforma PEN
+  var proprio = '';
+  try{
+    var h = location.hostname.toLowerCase(), seg = location.pathname.split('/')[1] || '';
+    if(/\.github\.io$/.test(h) && seg) proprio = h.split('.')[0] + '/' + seg.toLowerCase();
+  }catch(e){}
+  var r = repo.toLowerCase();
+  if((r==='ftufam/plataformapen' || r===proprio) && p.toLowerCase()==='index.html')
+    return 'Por segurança, não é permitido sobrescrever o index.html da própria Plataforma PEN. '
+         + 'Use outro nome, como ensalamento.html.';
+  return '';
+}
+function _ghUrlPublica(c){
+  var pt = String(c.repo).split('/'), dono = pt[0].toLowerCase(), nome = pt[1];
+  var base = 'https://' + dono + '.github.io/' + (nome.toLowerCase()===dono+'.github.io' ? '' : nome + '/');
+  return base + (String(c.caminho).toLowerCase()==='index.html' ? '' : c.caminho);
+}
+function _ghB64(str){
+  var bytes = new TextEncoder().encode(str), bin = '', CH = 0x8000;
+  for(var i=0;i<bytes.length;i+=CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
+  return btoa(bin);
+}
+async function _ghApi(token, metodo, url, corpo, aceita){
+  try{
+    var h = { 'Authorization':'Bearer '+token, 'Accept': aceita || 'application/vnd.github+json',
+              'X-GitHub-Api-Version':'2022-11-28' };
+    if(corpo) h['Content-Type'] = 'application/json';
+    var r = await fetchComTimeout('https://api.github.com' + url,
+      { method:metodo, headers:h, body: corpo ? JSON.stringify(corpo) : undefined, cache:'no-store' }, 60000);
+    var txt = ''; try{ txt = await r.text(); }catch(e){}
+    var j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){}
+    return { ok:r.ok, status:r.status, json:j };
+  }catch(e){
+    return { ok:false, status:0, json:null, erro:(e && e.name) || 'rede' };
+  }
+}
+function _ghMsgErro(res, repo){
+  var m = (res.json && res.json.message) ? String(res.json.message) : '';
+  if(res.status===0)   return 'Sem resposta do GitHub (verifique a conexão e tente novamente).';
+  if(res.status===401) return 'Token inválido ou expirado. Gere um novo token e salve-o em Configurações.';
+  if(res.status===403){
+    if(/rate limit/i.test(m)) return 'Limite de requisições do GitHub atingido. Tente de novo em alguns minutos.';
+    return 'O token não tem permissão de gravação em ' + repo + '. Ele precisa de acesso a esse repositório '
+         + 'com "Contents: Read and write".';
+  }
+  if(res.status===404) return 'Repositório ' + repo + ' não encontrado, ou o token não tem acesso a ele.';
+  if(res.status===409 || res.status===422) return 'O GitHub recusou a gravação' + (m ? ' (' + m + ')' : '') + '. Tente novamente.';
+  return 'O GitHub respondeu HTTP ' + res.status + (m ? ': ' + m : '') + '.';
+}
+// Grava (cria ou substitui) o arquivo no repositório. Devolve {ok, url, criado} ou {ok:false, motivo}
+async function _ghPublicar(chave, html, mensagem){
+  var cfg = (await _ghCfg())[chave];
+  var erro = _ghValidar(cfg);
+  if(erro) return { ok:false, motivo:erro, config:true };
+  var token = _ghToken();
+  if(!token) return { ok:false, semToken:true,
+    motivo:'Ainda não há token do GitHub salvo neste navegador.' };
+  var rota = '/repos/' + cfg.repo + '/contents/' + cfg.caminho.split('/').map(encodeURIComponent).join('/');
+  for(var t=0; t<2; t++){
+    var g = await _ghApi(token, 'GET', rota + '?ref=' + encodeURIComponent(cfg.ramo), null,
+                         'application/vnd.github.object+json');
+    var sha = null;
+    if(g.status===200 && g.json && !Array.isArray(g.json) && g.json.type==='file' && g.json.sha) sha = g.json.sha;
+    else if(g.status===200) return { ok:false, motivo:'O caminho "' + cfg.caminho + '" em ' + cfg.repo + ' não é um arquivo.' };
+    else if(g.status!==404) return { ok:false, motivo:_ghMsgErro(g, cfg.repo) };
+    var corpo = { message:mensagem, content:_ghB64(html), branch:cfg.ramo };
+    if(sha) corpo.sha = sha;
+    var p = await _ghApi(token, 'PUT', rota, corpo);
+    if(p.ok) return { ok:true, criado:!sha, url:_ghUrlPublica(cfg), cfg:cfg };
+    if(p.status===409 || (p.status===422 && /sha/i.test((p.json&&p.json.message)||''))) continue;
+    return { ok:false, motivo:_ghMsgErro(p, cfg.repo) };
+  }
+  return { ok:false, motivo:'O arquivo foi alterado por outra pessoa durante a gravação. Tente novamente.' };
+}
+function _ghBaixar(html, nome){
+  var url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+  var a = document.createElement('a');
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1500);
+}
+function _ghModal(titulo, sub, corpo, botoes){
+  var fundo = document.createElement('div');
+  fundo.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(8,20,28,.55);'
+    + 'display:flex;align-items:center;justify-content:center;padding:1rem';
+  var bt = botoes.map(function(b,i){
+    return '<button data-i="'+i+'" style="padding:.5rem '+(b.primario?'1.1rem':'.95rem')+';border:'
+      + (b.primario?'none':'1.5px solid #0b4f6c')+';background:'+(b.primario?'#0b4f6c':'#fff')+';color:'
+      + (b.primario?'#fff':'#0b4f6c')+';border-radius:9px;font-weight:700;font-size:.82rem;cursor:pointer">'
+      + b.rotulo + '</button>';
+  }).join('');
+  fundo.innerHTML =
+    '<div style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:92vh;'
+    + 'overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3)">'
+    + '<div style="background:linear-gradient(135deg,#0b4f6c,#1a936f);color:#fff;padding:.9rem 1.1rem">'
+    +   '<div style="font-weight:800;font-size:.98rem">' + titulo + '</div>'
+    +   '<div style="font-size:.76rem;opacity:.92">' + sub + '</div></div>'
+    + '<div style="padding:1.1rem;font-size:.86rem;line-height:1.6;color:#233">' + corpo
+    +   '<div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap">' + bt + '</div>'
+    + '</div></div>';
+  document.body.appendChild(fundo);
+  var fim = function(){ try{ fundo.remove(); }catch(e){} };
+  Array.prototype.forEach.call(fundo.querySelectorAll('button[data-i]'), function(el){
+    el.onclick = function(){ var b = botoes[+el.getAttribute('data-i')]; fim(); if(b && b.acao) b.acao(); };
+  });
+  fundo.addEventListener('click', function(e){ if(e.target===fundo) fim(); });
+  return fim;
+}
+// Publica e mostra o resultado. Em qualquer falha, oferece baixar o arquivo
+// para subir à mão — o trabalho de gerar a página nunca se perde.
+async function _ghPublicarUI(chave, html, rotulo, nomeCopia){
+  if(_ghOcupado){ toast('Já há uma publicação em andamento. Aguarde.','warn'); return { ok:false }; }
+  _ghOcupado = true;
+  var res;
+  try{
+    toast('Publicando no GitHub… aguarde alguns segundos.','ok');
+    res = await _ghPublicar(chave, html, 'Atualiza ' + rotulo + ' (Plataforma PEN)');
+  }catch(e){ res = { ok:false, motivo:'Erro inesperado: ' + ((e && e.message) || e) }; }
+  _ghOcupado = false;
+  var baixar = { rotulo:'Baixar cópia (.html)', acao:function(){ _ghBaixar(html, nomeCopia); } };
+  if(res.ok){
+    try{ dbSet('config/publicacao/' + chave + '/ultimo', { quando:Date.now(), rotulo:rotulo }); }catch(e){}
+    _ghModal('✅ Página atualizada no GitHub', esc(rotulo),
+      '<div style="background:#f0f7f4;border:1px solid #cfe6dd;border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem">'
+      + '<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:#557;font-weight:800">'
+      + (res.criado ? 'Arquivo criado' : 'Arquivo substituído') + ' em ' + esc(res.cfg.repo) + '</div>'
+      + '<div style="font-family:monospace;font-weight:700;color:#0b4f6c;word-break:break-all;margin-top:.2rem">'
+      + esc(res.cfg.caminho) + '</div></div>'
+      + '<b>Endereço público:</b><br><a href="' + esc(res.url) + '" target="_blank" rel="noopener" '
+      + 'style="color:#0b4f6c;word-break:break-all">' + esc(res.url) + '</a>'
+      + '<p style="margin:.8rem 0 0;font-size:.8rem;color:#556">O GitHub Pages leva de 1 a 2 minutos para refletir a '
+      + 'mudança. Depois, abra a página e aperte <b>Ctrl+F5</b> para ignorar o cache.</p>',
+      [ { rotulo:'Copiar link', acao:function(){ try{ navigator.clipboard.writeText(res.url); toast('Link copiado.','ok'); }catch(e){} } },
+        baixar,
+        { rotulo:'Abrir página', acao:function(){ window.open(res.url, '_blank'); } },
+        { rotulo:'Fechar', primario:true } ]);
+  }else{
+    var extra = res.semToken
+      ? '<p style="margin:.7rem 0 0">Crie o token uma única vez em <b>Configurações › Publicação automática no GitHub</b> '
+        + '(há um passo a passo lá). Enquanto isso, você pode baixar o arquivo e subi-lo manualmente.</p>'
+      : '<p style="margin:.7rem 0 0">Nada foi alterado no GitHub. Você pode baixar o arquivo e subi-lo manualmente.</p>';
+    var bts = [ baixar ];
+    if(res.semToken || res.config) bts.push({ rotulo:'Abrir Configurações', acao:function(){
+      try{ showArea('cfg'); }catch(e){} } });
+    bts.push({ rotulo:'Fechar', primario:true });
+    _ghModal('⚠️ Não foi possível atualizar o GitHub', esc(rotulo),
+      '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:.7rem .9rem">'
+      + esc(res.motivo || 'Falha desconhecida.') + '</div>' + extra, bts);
+  }
+  return res;
+}
+// Escolhe o ciclo vigente sem perguntar: o semestre corrente do cronograma,
+// ou o mais recente que tenha registros no ensalamento da COPEN-FT.
+function _ocupSemestreVigente(opcoes){
+  var atual = _relOcupCarimbo().semestre;
+  var o = opcoes.filter(function(x){ return x.anosem===atual && (x.registros || x.chave); })[0];
+  if(!o) o = opcoes.filter(function(x){ return x.registros > 0; })[0];
+  return o || opcoes[0] || null;
+}
+// ── Configurações ─────────────────────────────────────────────
+async function carregarGhCfgUI(){
+  var c = await _ghCfg();
+  var set = function(id,v){ var el=document.getElementById(id); if(el) el.value = v||''; };
+  set('cfg-gh-e-repo', c.ensal.repo); set('cfg-gh-e-path', c.ensal.caminho); set('cfg-gh-e-ramo', c.ensal.ramo);
+  set('cfg-gh-o-repo', c.ocup.repo);  set('cfg-gh-o-path', c.ocup.caminho);  set('cfg-gh-o-ramo', c.ocup.ramo);
+  var tk = document.getElementById('cfg-gh-token');
+  if(tk){ tk.value=''; tk.placeholder = _ghToken() ? '••••••••  (token já salvo neste navegador)' : 'github_pat_…'; }
+  var st = document.getElementById('cfg-gh-status');
+  if(st) st.textContent = _ghToken() ? '✅ Token salvo neste navegador.' : '⚠️ Nenhum token salvo neste navegador.';
+}
+function _ghLerForm(){
+  var v = function(id){ var el=document.getElementById(id); return el ? String(el.value||'').trim() : ''; };
+  return {
+    ensal:{ repo:v('cfg-gh-e-repo'), caminho:v('cfg-gh-e-path'), ramo:v('cfg-gh-e-ramo') || 'main' },
+    ocup: { repo:v('cfg-gh-o-repo'), caminho:v('cfg-gh-o-path'), ramo:v('cfg-gh-o-ramo') || 'main' }
+  };
+}
+async function salvarGhCfg(){
+  var f = _ghLerForm();
+  var e1 = _ghValidar(f.ensal); if(e1){ toast('Ensalamento geral: ' + e1, 'err'); return; }
+  var e2 = _ghValidar(f.ocup);  if(e2){ toast('Ocupação: ' + e2, 'err'); return; }
+  var tk = document.getElementById('cfg-gh-token');
+  var novo = tk ? String(tk.value||'').trim() : '';
+  if(novo){
+    if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(novo)){
+      toast('Esse texto não parece um token do GitHub (deve começar com github_pat_ ou ghp_).','err'); return; }
+    if(!_ghGuardarToken(novo)){ toast('Este navegador não permitiu guardar o token.','err'); return; }
+  }
+  try{
+    await dbSet('config/publicacao/ensal/repo', f.ensal.repo, {throwOnFail:true});
+    await dbSet('config/publicacao/ensal/caminho', f.ensal.caminho, {throwOnFail:true});
+    await dbSet('config/publicacao/ensal/ramo', f.ensal.ramo, {throwOnFail:true});
+    await dbSet('config/publicacao/ocup/repo', f.ocup.repo, {throwOnFail:true});
+    await dbSet('config/publicacao/ocup/caminho', f.ocup.caminho, {throwOnFail:true});
+    await dbSet('config/publicacao/ocup/ramo', f.ocup.ramo, {throwOnFail:true});
+    toast('Publicação no GitHub configurada' + (novo ? ' (token salvo neste navegador).' : '.'), 'ok');
+  }catch(e){ toast('Não foi possível salvar no servidor' + (_ultimoErroRest ? ' (' + _ultimoErroRest + ')' : '') + '.', 'err'); }
+  carregarGhCfgUI();
+}
+function removerGhToken(){
+  if(!_ghToken()){ toast('Não há token salvo neste navegador.','warn'); return; }
+  if(!confirm('Remover o token do GitHub deste navegador?')) return;
+  _ghGuardarToken('');
+  toast('Token removido deste navegador.','ok');
+  carregarGhCfgUI();
+}
+async function testarGhCfg(){
+  var f = _ghLerForm();
+  var tk = document.getElementById('cfg-gh-token');
+  var token = (tk && String(tk.value||'').trim()) || _ghToken();
+  if(!token){ toast('Cole o token (ou salve-o antes) para testar.','err'); return; }
+  var linhas = [], todosOk = true;
+  var pares = [['Ensalamento geral', f.ensal], ['Ocupação dos espaços', f.ocup]];
+  for(var i=0;i<pares.length;i++){
+    var rot = pares[i][0], c = pares[i][1], ev = _ghValidar(c);
+    if(ev){ linhas.push(rot + ': ' + ev); todosOk = false; continue; }
+    var r = await _ghApi(token, 'GET', '/repos/' + c.repo);
+    if(!r.ok){ linhas.push(rot + ': ' + _ghMsgErro(r, c.repo)); todosOk = false; continue; }
+    var perm = r.json && r.json.permissions;
+    if(perm && perm.push === false){ linhas.push(rot + ': o token enxerga ' + c.repo + ', mas SEM permissão de gravação.'); todosOk = false; }
+    else linhas.push(rot + ': ✅ repositório acessível (' + c.repo + '); a gravação é confirmada na primeira publicação.');
+  }
+  toast(linhas.join('  ·  '), todosOk ? 'ok' : 'err');
 }
 
 // ── 1.2) Painel HTML autônomo (index.html) ──────────────────────
@@ -5013,7 +5326,10 @@ function _ocupPainelId(semestre, versao){
        + '_' + (versao || _ocupVersaoRotulo() || 'V1');
 }
 
-async function relOcupacaoHTMLFile(){
+// modo 'download' (padrão): baixa o arquivo, com escolha do semestre.
+// modo 'github': atualiza o arquivo único no GitHub, usando o semestre vigente.
+async function relOcupacaoHTMLFile(modo){
+  modo = (modo === 'github') ? 'github' : 'download';
   var d = window._relOcupData;
   if(!d || !d.rows || !d.rows.length){
     toast('Nenhum dado de ocupação para exportar.','err'); return;
@@ -5028,8 +5344,9 @@ async function relOcupacaoHTMLFile(){
     }
     // A caixa de escolha aparece SEMPRE, mesmo quando há um único ciclo:
     // é a confirmação explícita de qual ensalamento será publicado.
-    var _escolha = await _ocupEscolherSemestre(_opcoes);
+    var _escolha = (modo === 'github') ? _ocupSemestreVigente(_opcoes) : await _ocupEscolherSemestre(_opcoes);
     if(!_escolha) return;                       // cancelado pelo usuário
+    if(modo === 'github' && _ghOcupado){ toast('Já há uma publicação em andamento. Aguarde.','warn'); return; }
 
     var _semAtual = _escolha.anosem;
     // FONTE ÚNICA: registros daquele semestre, do ensalamento da COPEN-FT
@@ -5106,17 +5423,22 @@ async function relOcupacaoHTMLFile(){
 
     var nomeArq = 'ocupacao-espacos-' + String(_semAtual).replace('/','-')
                 + '-' + String(ver).toLowerCase() + '.html';
-    var url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-    var a = document.createElement('a');
-    a.href = url; a.download = nomeArq;
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1500);
-    _ocupCaixaPublicar(nomeArq, 'Ocupação dos Espaços · ' + _semAtual + ' · ' + ver, url);
     var _locais = _ocupEspacos(todas).length;
-    toast('Painel gerado: ' + nomeArq + ' · ' + _semAtual + (ver ? ' - ' + ver : '')
-      + ' · ' + todas.length + ' registro(s) em ' + _locais + ' local(is)'
+    var _resumoOc = todas.length + ' registro(s) em ' + _locais + ' local(is)'
       + (_escolha.origem === 'historico' && !_escolha.registros
-         ? ' · fonte: histórico homologado' : ''), 'ok');
+         ? ' · fonte: histórico homologado' : '');
+    if(modo === 'download'){
+      var url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+      var a = document.createElement('a');
+      a.href = url; a.download = nomeArq;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ a.remove(); }catch(e){} }, 1500);
+      _ocupCaixaPublicar(nomeArq, 'Ocupação dos Espaços · ' + _semAtual + ' · ' + ver, url);
+      toast('Painel gerado: ' + nomeArq + ' · ' + _semAtual + (ver ? ' - ' + ver : '') + ' · ' + _resumoOc, 'ok');
+    }else{
+      var rp = await _ghPublicarUI('ocup', html, 'Ocupação dos espaços ' + _semAtual + (ver ? ' · ' + ver : ''), nomeArq);
+      if(rp && rp.ok) toast('Ocupação atualizada: ' + _semAtual + (ver ? ' - ' + ver : '') + ' · ' + _resumoOc, 'ok');
+    }
     var _ign = Object.keys(window._ocupIgnorados || {});
     if(_ign.length){
       toast('Fora do painel — campo LOCAL sem sala válida (' + _ign.length + '): '
