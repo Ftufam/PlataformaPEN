@@ -600,6 +600,13 @@ tbody tr:hover td{background:#f4f9f6}
 
   <div class="login-err" id="li-err"></div>
 
+  <div style="text-align:center;margin-top:.15rem">
+    <a href="#" id="li-forgot" onclick="abrirEsqueciSenha();return false;"
+      style="font-size:.78rem;font-weight:700;color:#6B0F1A;text-decoration:underline;cursor:pointer">
+      Esqueci minha senha
+    </a>
+  </div>
+
   <div class="login-divider"><hr><span>Gestores</span><hr></div>
 
   <button class="btn" onclick="baixarInstrucoes()"
@@ -682,6 +689,15 @@ tbody tr:hover td{background:#f4f9f6}
 </div>
 <!-- Gestores -->
 <div class="sp active" id="sp-gestores">
+<!-- Solicitações de nova senha (esqueci minha senha) — visível só quando há pendências -->
+<div class="card" id="reset-card" style="display:none;margin-bottom:1.1rem;border:1.5px solid #C9A84C">
+<div class="chdr">
+<div class="ctitle"><span class="cico ci-am">🔑</span> Solicitações de nova senha <span class="badge b-am" id="reset-count">0</span></div>
+<button class="btn bg btn-sm" onclick="renderResetRequests()">🔄 Atualizar</button>
+</div>
+<div class="twrap"><table><thead><tr><th>Gestor</th><th>E-mail / Login</th><th>Curso(s)</th><th>Solicitado em</th><th>Ações</th></tr></thead><tbody id="reset-tbody"></tbody></table></div>
+<div class="fhint" style="margin-top:.5rem">Confirme a identidade do gestor antes de gerar a senha temporária. Ele será obrigado a trocá-la no primeiro acesso.</div>
+</div>
 <div class="card">
 <div class="chdr">
 <div class="ctitle"><span class="cico ci-em">👥</span> Gestores Cadastrados</div>
@@ -1243,6 +1259,29 @@ tbody tr:hover td{background:#f4f9f6}
 <span id="cfg-conta-ok" style="font-size:.79rem;color:var(--c2);display:none">✅ Conta salva!</span>
 </div>
 </div>
+<!-- Card: E-mail de recuperação de senha -->
+<div class="card" style="margin-top:1.1rem">
+<div class="chdr">
+<div class="ctitle"><span class="cico ci-am">✉️</span> E-mail de recuperação de senha (EmailJS)</div>
+</div>
+<p style="font-size:.82rem;color:var(--t3);margin-bottom:.8rem">Permite que o gestor recupere a senha sozinho: ele recebe um link por e-mail, válido por 30 minutos e de uso único. Enquanto estes campos estiverem vazios, o pedido de "Esqueci minha senha" vai para a COPEN-FT (painel em Cadastros › Gestores).</p>
+<div class="fgrid">
+<div class="fg"><label>Service ID</label><input id="cfg-ejs-service" placeholder="service_xxxxxxx" autocomplete="off"/></div>
+<div class="fg"><label>Template ID</label><input id="cfg-ejs-template" placeholder="template_xxxxxxx" autocomplete="off"/></div>
+</div>
+<div class="fg"><label>Public Key</label><input id="cfg-ejs-key" placeholder="Chave pública (Account › General)" autocomplete="off"/></div>
+<details style="margin:.4rem 0 .8rem;font-size:.8rem;color:var(--t3)"><summary style="cursor:pointer;font-weight:700">Como configurar (1x)</summary>
+<ol style="margin:.5rem 0 0 1.1rem;line-height:1.55">
+<li>Crie uma conta gratuita em <b>emailjs.com</b> e, em <b>Email Services</b>, conecte o e-mail remetente (Gmail, Outlook…).</li>
+<li>Em <b>Email Templates</b>, crie um modelo com <b>To Email</b> = <code>{{to_email}}</code> e, no texto, use <code>{{to_name}}</code>, <code>{{reset_link}}</code> e <code>{{expires_min}}</code>.</li>
+<li>Em <b>Account › Security</b>, restrinja o uso ao domínio onde a Plataforma está publicada.</li>
+<li>Copie o Service ID, o Template ID e a Public Key para os campos acima e clique em Salvar.</li>
+</ol></details>
+<div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">
+<button class="btn bi" onclick="salvarEmailjsCfg()">💾 Salvar</button>
+<button class="btn bg" onclick="testarEmailjsCfg()">📨 Enviar e-mail de teste para a COPEN-FT</button>
+</div>
+</div>
 </div>
 </div>
 </main>
@@ -1293,6 +1332,58 @@ tbody tr:hover td{background:#f4f9f6}
 </div>
 <div class="bgrp mt-m"><button class="btn be" onclick="saveGestor()">💾 Salvar</button><button class="btn bg" onclick="closeModal('modal-gestor')">Cancelar</button></div>
 <div id="mg-err" style="color:var(--red);font-size:.77rem;margin-top:.5rem"></div>
+</div>
+</div>
+<!-- MODAL: ESQUECI MINHA SENHA (gestor) -->
+<div class="mbg" id="modal-esqueci" style="z-index:10001">
+<div class="modal" style="max-width:460px">
+<div class="modal-hdr"><div class="modal-title">🔑 Esqueci minha senha</div><button class="mclose" onclick="closeModal('modal-esqueci')">✕</button></div>
+<div id="esq-form">
+<p style="font-size:.84rem;color:var(--t3);margin-bottom:.9rem">Informe o seu e-mail institucional de gestor. Você receberá as instruções para criar uma nova senha.</p>
+<div class="fg"><label>E-mail institucional</label><input id="esq-email" type="email" placeholder="seu@ufam.edu.br"/></div>
+<div class="bgrp mt-m"><button class="btn be" id="esq-btn" onclick="enviarEsqueciSenha()">📨 Enviar solicitação</button><button class="btn bg" onclick="closeModal('modal-esqueci')">Cancelar</button></div>
+<div id="esq-err" style="color:var(--red);font-size:.77rem;margin-top:.5rem"></div>
+</div>
+<div id="esq-done" style="display:none">
+<p style="font-size:.9rem;line-height:1.55" id="esq-done-msg"></p>
+<div class="bgrp mt-m"><button class="btn be" onclick="closeModal('modal-esqueci')">Entendi</button></div>
+</div>
+</div>
+</div>
+<!-- MODAL: SENHA TEMPORÁRIA GERADA (COPEN-FT) -->
+<div class="mbg" id="modal-senha-temp" style="z-index:10001">
+<div class="modal" style="max-width:480px">
+<div class="modal-hdr"><div class="modal-title">🔑 Senha temporária gerada</div><button class="mclose" onclick="closeModal('modal-senha-temp')">✕</button></div>
+<p style="font-size:.84rem;color:var(--t3);margin-bottom:.7rem" id="stmp-info"></p>
+<div style="font-family:monospace;font-size:1.5rem;font-weight:800;letter-spacing:.12em;text-align:center;background:#f1f5f9;border:1.5px dashed #C9A84C;border-radius:10px;padding:.8rem;user-select:all" id="stmp-pass"></div>
+<div class="fhint" style="margin-top:.5rem">Esta senha só é exibida agora. Repasse ao gestor por um canal seguro; ele deverá trocá-la no primeiro acesso.</div>
+<div class="bgrp mt-m">
+<button class="btn bi" onclick="copiarSenhaTemp()">📋 Copiar senha</button>
+<a class="btn bv" id="stmp-mail" href="#" target="_blank" rel="noopener" style="text-decoration:none">✉️ Enviar por e-mail</a>
+<button class="btn bg" onclick="closeModal('modal-senha-temp')">Fechar</button>
+</div>
+</div>
+</div>
+<!-- MODAL: TROCA OBRIGATÓRIA DE SENHA (gestor com senha temporária) — não pode ser fechado -->
+<div class="mbg" id="modal-troca-obrig" style="z-index:10002">
+<div class="modal" style="max-width:460px">
+<div class="modal-hdr"><div class="modal-title">🔐 Crie sua nova senha</div></div>
+<p style="font-size:.84rem;color:var(--t3);margin-bottom:.9rem">Você entrou com uma senha temporária fornecida pela COPEN-FT. Por segurança, defina agora uma senha pessoal para continuar.</p>
+<div class="fg"><label>Nova senha</label><div class="pass-wrap"><input id="trc-nova" type="password" placeholder="Mínimo 6 caracteres"/><button class="pass-eye" onclick="togglePass('trc-nova',this)">👁</button></div></div>
+<div class="fg"><label>Confirmar nova senha</label><div class="pass-wrap"><input id="trc-conf" type="password" placeholder="Repita a nova senha"/><button class="pass-eye" onclick="togglePass('trc-conf',this)">👁</button></div></div>
+<div class="bgrp mt-m"><button class="btn be" id="trc-btn" onclick="salvarTrocaObrigatoria()">💾 Salvar nova senha</button><button class="btn bg" onclick="sairTrocaObrigatoria()">Sair</button></div>
+<div id="trc-err" style="color:var(--red);font-size:.77rem;margin-top:.5rem"></div>
+</div>
+</div>
+<!-- MODAL: CRIAR NOVA SENHA PELO LINK DO E-MAIL -->
+<div class="mbg" id="modal-reset-link" style="z-index:10003">
+<div class="modal" style="max-width:460px">
+<div class="modal-hdr"><div class="modal-title">🔐 Criar nova senha</div><button class="mclose" onclick="fecharResetLink()">✕</button></div>
+<p style="font-size:.84rem;color:var(--t3);margin-bottom:.9rem" id="rl-info">Defina a nova senha de acesso à Plataforma PEN.</p>
+<div class="fg"><label>Nova senha</label><div class="pass-wrap"><input id="rl-nova" type="password" placeholder="Mínimo 6 caracteres"/><button class="pass-eye" onclick="togglePass('rl-nova',this)">👁</button></div></div>
+<div class="fg"><label>Confirmar nova senha</label><div class="pass-wrap"><input id="rl-conf" type="password" placeholder="Repita a nova senha"/><button class="pass-eye" onclick="togglePass('rl-conf',this)">👁</button></div></div>
+<div class="bgrp mt-m"><button class="btn be" id="rl-btn" onclick="salvarNovaSenhaLink()">💾 Salvar nova senha</button><button class="btn bg" onclick="fecharResetLink()">Cancelar</button></div>
+<div id="rl-err" style="color:var(--red);font-size:.77rem;margin-top:.5rem"></div>
 </div>
 </div>
 <!-- MODAL OFERTANTE -->
@@ -2070,13 +2161,13 @@ async function doLogin(){
   }
 
   // COPEN-FT login
-  if(email===copenCfg.email&&pass===copenCfg.senha){
+  if((email||'').toLowerCase()===String(copenCfg.email||'').trim().toLowerCase()&&pass===String(copenCfg.senha==null?'':copenCfg.senha).trim()){
     currentUser={role:'copen',nome:copenCfg.nome,email};
     showApp();return;
   }
   // Gestor login — find ALL gestores sharing this email+senha
   const gs=Object.values(gestoresData);
-  const matched=gs.filter(x=>x.email&&x.email.trim().toLowerCase()===email.toLowerCase()&&x.senha===pass);
+  const matched=gs.filter(x=>x.email&&x.email.trim().toLowerCase()===email.toLowerCase()&&String(x.senha==null?'':x.senha).trim()===pass);
   if(matched.length){
     // Sort: titular (Coordenador/Chefe) before Vice
     const sorted=sortByCargoTitular(matched);
@@ -2090,7 +2181,11 @@ async function doLogin(){
       sigla:primary.sigla, cargo:primary.cargo, modalidade:primary.modalidade,
       siglas: [...new Set(sorted.map(x=>String(x.sigla||'').trim()).filter(Boolean))]
     };
-    showGestorApp();return;
+    showGestorApp();
+    // Senha temporária (gerada pela COPEN-FT após "Esqueci minha senha"):
+    // o gestor é obrigado a criar uma senha própria antes de continuar.
+    if(sorted.some(x=>x.senhaTemporaria===true)) abrirTrocaObrigatoria();
+    return;
   }
   err.textContent='E-mail ou senha incorretos.';
 }
@@ -2132,8 +2227,12 @@ function showApp(){
   showSubCad('gestores');
   // Fire background sync (non-blocking)
   setTimeout(syncFirebase, 500);
+  // Avisa a COPEN-FT se há gestores aguardando nova senha
+  setTimeout(()=>{ if(currentUser&&currentUser.role==='copen') renderResetRequests(true); }, 900);
 }
 document.getElementById('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+setTimeout(function(){ if(typeof _checarLinkReset==='function') _checarLinkReset(); },700);
+(function(){var q=document.getElementById('esq-email');if(q)q.addEventListener('keydown',function(e){if(e.key==='Enter')enviarEsqueciSenha();});})();
 
 // ═══════════════════════ NAVIGATION ═══════════════════════
 function showArea(name){
@@ -2156,6 +2255,7 @@ function showArea(name){
     _s('cfg-v3',prazosData.v3||'');
     _s('cfg-nome',copenCfg.nome||'COPEN-FT');
     _s('cfg-email',copenCfg.email||'copenft@ufam.edu.br');
+    if(typeof carregarEmailjsCfgUI==='function') carregarEmailjsCfgUI();
     // Pre-populate manual ref fields if already saved
     _s('cfg-ref-ano-manual', prazosData.refAno||'');
     _s('cfg-ref-sem-manual', prazosData.refSem||'');
@@ -2475,6 +2575,7 @@ async function saveGestor(){
     if(id){
       obj.status=gOld?.status||'nd';
       const fullObj={...gOld,...obj};
+      if(gOld && String(gOld.senha==null?'':gOld.senha).trim()!==senha) fullObj.senhaTemporaria=false;
       await dbSet('gestores/'+id,fullObj,{throwOnFail:true});
       // CORREÇÃO: antes o modal fechava e mostrava sucesso mesmo que a
       // gravação no Firebase tivesse falhado silenciosamente (rede
@@ -2526,7 +2627,7 @@ async function resetSenha(id){
   // nunca era realmente trocada, mas nada avisava disso (mesmo bug já
   // corrigido nas mensagens). Agora grava-se o registro COMPLETO, com
   // updatedAt atualizado, e confirma-se lendo de volta do Firebase.
-  const updated = {...g, senha: nova, updatedAt: Date.now()};
+  const updated = {...g, senha: nova, senhaTemporaria: false, updatedAt: Date.now()};
   try {
     await dbSet('gestores/'+id, updated, {throwOnFail:true});
     const saved = await dbGet('gestores/'+id);
@@ -6035,6 +6136,7 @@ async function gSalvarProprioCadastro(){
     const update={nome,email,updatedAt:ts};
     if(senhaRaw.trim()) { update.senha=senhaRaw.trim(); senhaAlterada=true; }
     const fullRecord={...gOld,...update,id:gid};
+    if(update.senha && update.senha!==gOld.senha) fullRecord.senhaTemporaria=false;
     try{
       await dbSet('gestores/'+gid, fullRecord, {throwOnFail:true});
     }catch(e){
@@ -6294,7 +6396,7 @@ async function gSalvarSenha(){
   if(!g){err.textContent='Gestor não encontrado.';return;}
   if(g.senha!==atual){err.textContent='Senha atual incorreta.';return;}
 
-  const updated = {...g, senha: nova, updatedAt: Date.now()};
+  const updated = {...g, senha: nova, senhaTemporaria: false, updatedAt: Date.now()};
   try {
     await dbSet('gestores/'+currentUser.id, updated, {throwOnFail:true});
     const saved = await dbGet('gestores/'+currentUser.id);
@@ -6313,6 +6415,329 @@ async function gSalvarSenha(){
   }
 }
 
+
+
+// ═══════════════════════ RECUPERAÇÃO DE SENHA ═══════════════════════
+// Fluxo (a Plataforma roda só no navegador, sem servidor de e-mail):
+//  1) Gestor: "Esqueci minha senha" → grava pedido em Firebase resetRequests/{id}
+//  2) COPEN-FT: painel em Cadastros → "Gerar senha temporária" (aplica a todos
+//     os vínculos do mesmo e-mail e marca senhaTemporaria:true)
+//  3) Gestor entra com a temporária → é obrigado a criar uma senha própria.
+const _RESET_MSG_GENERICA = 'Se o e-mail informado estiver cadastrado como gestor, a solicitação foi enviada à COPEN-FT. Aguarde o contato com a senha temporária.';
+function _normEmail(e){ return String(e||'').trim().toLowerCase(); }
+function _okEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function abrirEsqueciSenha(){
+  const campo=document.getElementById('li-email');
+  document.getElementById('esq-email').value=(campo&&campo.value.trim())||'';
+  document.getElementById('esq-err').textContent='';
+  document.getElementById('esq-form').style.display='block';
+  document.getElementById('esq-done').style.display='none';
+  const b=document.getElementById('esq-btn'); if(b){b.disabled=false;b.textContent='📨 Enviar solicitação';}
+  document.getElementById('modal-esqueci').classList.add('open');
+  setTimeout(()=>{try{document.getElementById('esq-email').focus();}catch(e){}},50);
+}
+// ---- utilitários de segurança ----
+async function _sha256hex(txt){
+  if(!(window.crypto&&window.crypto.subtle)) throw new Error('crypto indisponível');
+  const buf=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function _chaveReset(email){ return (await _sha256hex('pen-reset|'+_normEmail(email))).slice(0,32); }
+function _novoToken(){
+  const a=new Uint8Array(32); window.crypto.getRandomValues(a);
+  let b=''; a.forEach(x=>b+=String.fromCharCode(x));
+  return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function _urlBase(){ return location.href.split(/[?#]/)[0]; }
+async function _restGetStrict(path){
+  const r=await fetchComTimeout(DB_REST+'/'+path+'.json',{cache:'no-store'},8000);
+  if(!r.ok) throw new Error('leitura falhou');
+  return r.json();
+}
+async function _lerEmailjsCfg(){
+  let c=null; try{ c=await _restGetStrict('config/emailjs'); }catch(e){ try{ c=await dbGet('config/emailjs'); }catch(e2){} }
+  return (c&&c.serviceId&&c.templateId&&c.publicKey)?c:null;
+}
+async function _enviarEmailJS(cfg,params){
+  const r=await fetchComTimeout('https://api.emailjs.com/api/v1.0/email/send',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({service_id:cfg.serviceId,template_id:cfg.templateId,user_id:cfg.publicKey,template_params:params})
+  },12000);
+  return !!(r&&r.ok);
+}
+
+// ---- recuperação por e-mail: gera link de uso único (token guardado só como hash) ----
+async function _enviarLinkEmail(email,vinc,cfg){
+  const chave=await _chaveReset(email);
+  let ex=null; try{ ex=await _restGetStrict('resetTokens/'+chave); }catch(e){}
+  // Limite: no máximo 1 e-mail a cada 2 minutos por endereço (o link anterior continua válido)
+  if(ex&&ex.createdAt&&(Date.now()-ex.createdAt)<120000) return true;
+  const token=_novoToken();
+  const agora=Date.now();
+  await dbSet('resetTokens/'+chave,{tokenHash:await _sha256hex(token),createdAt:agora,exp:agora+30*60*1000},{throwOnFail:true});
+  const prim=sortByCargoTitular(vinc.slice())[0]||vinc[0];
+  const link=_urlBase()+'?reset='+encodeURIComponent(token)+'&e='+encodeURIComponent(email);
+  let ok=false;
+  try{ ok=await _enviarEmailJS(cfg,{to_email:email,to_name:prim.nome||'',reset_link:link,expires_min:30}); }catch(e){ ok=false; }
+  if(!ok){ try{ await dbRemove('resetTokens/'+chave); }catch(e){} }
+  return ok;
+}
+// ---- fallback: pedido para a COPEN-FT atender ----
+async function _criarPedidoCopen(email,vinc){
+  let reqs=null; try{ reqs=await dbGet('resetRequests'); }catch(e){}
+  const jaPendente=reqs&&typeof reqs==='object'&&Object.values(reqs).some(r=>r&&r.status==='pendente'&&_normEmail(r.email)===email);
+  if(jaPendente) return true;
+  const prim=sortByCargoTitular(vinc.slice())[0]||vinc[0];
+  const nid=await dbPush('resetRequests',{
+    email, nome:prim.nome||'',
+    siglas:[...new Set(vinc.map(g=>String(g.sigla||'').trim()).filter(Boolean))],
+    createdAt:Date.now(), status:'pendente'
+  });
+  try{ const v=await _restGetStrict('resetRequests/'+nid); return !!v; }catch(e){ return false; }
+}
+const _RESET_MSG_EMAIL = 'Se o e-mail informado estiver cadastrado como gestor, enviamos um link para criar uma nova senha. O link vale por 30 minutos. Não chegou? Confira a caixa de spam ou procure a COPEN-FT.';
+async function enviarEsqueciSenha(){
+  const err=document.getElementById('esq-err');
+  const btn=document.getElementById('esq-btn');
+  err.textContent='';
+  const email=_normEmail(document.getElementById('esq-email').value);
+  if(!_okEmail(email)){err.textContent='Informe um e-mail válido.';return;}
+  btn.disabled=true; btn.textContent='Enviando…';
+  try{
+    let fresh=null; try{ fresh=await dbGet('gestores'); }catch(e){}
+    const base=(fresh&&typeof fresh==='object'&&Object.keys(fresh).length)
+      ? Object.entries(fresh).map(([id,v])=>({id,...v})) : Object.values(gestoresData);
+    const vinc=base.filter(g=>g&&g.email&&_normEmail(g.email)===email);
+    const cfg=await _lerEmailjsCfg();
+    if(vinc.length){
+      let enviado=false;
+      if(cfg){ try{ enviado=await _enviarLinkEmail(email,vinc,cfg); }catch(e){ enviado=false; } }
+      if(!enviado){
+        // Sem e-mail configurado (ou falha no envio): avisa a COPEN-FT
+        const ok=await _criarPedidoCopen(email,vinc);
+        if(!ok){
+          err.textContent='Não foi possível enviar a solicitação agora. Verifique sua conexão e tente novamente.';
+          btn.disabled=false; btn.textContent='📨 Enviar solicitação';
+          return;
+        }
+      }
+    }
+    // Mesma resposta exista ou não o e-mail (não revela quem é gestor)
+    document.getElementById('esq-done-msg').textContent=cfg?_RESET_MSG_EMAIL:_RESET_MSG_GENERICA;
+    document.getElementById('esq-form').style.display='none';
+    document.getElementById('esq-done').style.display='block';
+  }catch(e){
+    err.textContent='Não foi possível enviar a solicitação agora. Tente novamente em instantes.';
+    btn.disabled=false; btn.textContent='📨 Enviar solicitação';
+  }
+}
+
+// ---- gestor abre o link recebido por e-mail ----
+let _resetLink=null;
+function _checarLinkReset(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const token=q.get('reset'), email=_normEmail(q.get('e'));
+    if(!token||!email) return;
+    _resetLink={token,email};
+    try{ history.replaceState(null,'',_urlBase()); }catch(e){}   // tira o token da barra de endereço
+    ['rl-nova','rl-conf'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+    document.getElementById('rl-err').textContent='';
+    document.getElementById('rl-info').textContent='Nova senha para: '+email;
+    document.getElementById('modal-reset-link').classList.add('open');
+  }catch(e){}
+}
+function fecharResetLink(){ _resetLink=null; document.getElementById('modal-reset-link').classList.remove('open'); }
+async function salvarNovaSenhaLink(){
+  const err=document.getElementById('rl-err'); err.textContent='';
+  const btn=document.getElementById('rl-btn');
+  const nova=document.getElementById('rl-nova').value.trim();
+  const conf=document.getElementById('rl-conf').value.trim();
+  if(!_resetLink){err.textContent='Link inválido. Solicite um novo em "Esqueci minha senha".';return;}
+  if(nova.length<6){err.textContent='A nova senha deve ter ao menos 6 caracteres.';return;}
+  if(nova!==conf){err.textContent='As senhas não conferem.';return;}
+  btn.disabled=true; btn.textContent='Salvando…';
+  const falha=m=>{err.textContent=m;btn.disabled=false;btn.textContent='💾 Salvar nova senha';};
+  try{
+    const {token,email}=_resetLink;
+    const chave=await _chaveReset(email);
+    let rec=null; try{ rec=await _restGetStrict('resetTokens/'+chave); }catch(e){ return falha('Não foi possível validar o link agora. Verifique a conexão e tente novamente.'); }
+    const valido=rec&&rec.tokenHash&&rec.exp>Date.now()&&(await _sha256hex(token))===rec.tokenHash;
+    if(!valido) return falha('Este link é inválido, expirou ou já foi usado. Solicite um novo em "Esqueci minha senha".');
+    let fresh=null; try{ fresh=await _restGetStrict('gestores'); }catch(e){}
+    if(fresh&&typeof fresh==='object'&&Object.keys(fresh).length) mergeGestoresFresh(fresh);
+    const alvo=Object.values(gestoresData).filter(g=>g&&g.email&&_normEmail(g.email)===email);
+    if(!alvo.length) return falha('Cadastro não encontrado para este e-mail. Procure a COPEN-FT.');
+    const agora=Date.now();
+    for(const g of alvo){
+      const novo={...g,senha:nova,senhaTemporaria:false,updatedAt:agora}; delete novo.id;
+      await dbSet('gestores/'+g.id,novo,{throwOnFail:true});
+      const lido=await dbGet('gestores/'+g.id);
+      if(!lido||lido.senha!==nova) throw new Error('sincronização não confirmada');
+      gestoresData[g.id]={id:g.id,...lido};
+    }
+    try{ await dbRemove('resetTokens/'+chave); }catch(e){}              // uso único
+    try{ await logAudit('alterar_senha',alvo[0].nome||email,'senha','••••','••••'); }catch(e){}
+    fecharResetLink();
+    const le=document.getElementById('li-email'); if(le) le.value=email;
+    const lp=document.getElementById('li-pass'); if(lp){ lp.value=''; try{lp.focus();}catch(e){} }
+    toast('Senha alterada! Entre com a nova senha.','ok');
+  }catch(e){
+    falha('Não foi possível confirmar a gravação no servidor. Verifique a conexão e tente novamente.');
+  }
+}
+
+// ---- COPEN-FT: configuração do serviço de e-mail ----
+async function carregarEmailjsCfgUI(){
+  let c=null; try{ c=await _restGetStrict('config/emailjs'); }catch(e){ try{ c=await dbGet('config/emailjs'); }catch(e2){} }
+  c=c||{};
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
+  set('cfg-ejs-service',c.serviceId); set('cfg-ejs-template',c.templateId); set('cfg-ejs-key',c.publicKey);
+}
+async function salvarEmailjsCfg(){
+  const v=id=>(document.getElementById(id).value||'').trim();
+  const cfg={serviceId:v('cfg-ejs-service'),templateId:v('cfg-ejs-template'),publicKey:v('cfg-ejs-key')};
+  const n=[cfg.serviceId,cfg.templateId,cfg.publicKey].filter(Boolean).length;
+  if(n>0&&n<3){ toast('Preencha os três campos (ou deixe todos vazios para desativar).','err'); return; }
+  try{
+    await dbSet('config/emailjs',n?cfg:null,{throwOnFail:true});
+    toast(n?'Recuperação por e-mail ativada.':'Recuperação por e-mail desativada (pedidos vão para a COPEN-FT).','ok');
+  }catch(e){ toast('Não foi possível salvar no servidor. Tente novamente.','err'); }
+}
+async function testarEmailjsCfg(){
+  const v=id=>(document.getElementById(id).value||'').trim();
+  const cfg={serviceId:v('cfg-ejs-service'),templateId:v('cfg-ejs-template'),publicKey:v('cfg-ejs-key')};
+  if(!cfg.serviceId||!cfg.templateId||!cfg.publicKey){ toast('Preencha os três campos antes de testar.','err'); return; }
+  let ok=false;
+  try{ ok=await _enviarEmailJS(cfg,{to_email:copenCfg.email,to_name:copenCfg.nome||'COPEN-FT',reset_link:_urlBase()+'?teste=1',expires_min:30}); }catch(e){}
+  toast(ok?('E-mail de teste enviado para '+copenCfg.email+'.'):'Falha no envio. Confira Service ID, Template ID, Public Key e o domínio permitido no EmailJS.',ok?'ok':'err');
+}
+
+// ---------- COPEN-FT: lista de pedidos ----------
+let _resetReqs={};
+async function renderResetRequests(avisar){
+  if(!currentUser||currentUser.role!=='copen') return;
+  const card=document.getElementById('reset-card');
+  const tb=document.getElementById('reset-tbody');
+  if(!card||!tb) return;
+  let reqs=null;
+  try{ reqs=await fetchComTimeout(DB_REST+'/resetRequests.json',{cache:'no-store'},8000).then(r=>r.ok?r.json():null); }catch(e){}
+  if(reqs===null||reqs===undefined){ try{ reqs=await dbGet('resetRequests'); }catch(e){} }
+  _resetReqs=(reqs&&typeof reqs==='object')?reqs:{};
+  const pend=Object.entries(_resetReqs).filter(([id,r])=>r&&r.status==='pendente')
+    .sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+  const lbl=document.getElementById('stab-gestores');
+  if(lbl) lbl.innerHTML='👥 Gestores'+(pend.length?' <span class="badge b-am" style="margin-left:.3rem">'+pend.length+' 🔑</span>':'');
+  if(!pend.length){ card.style.display='none'; return; }
+  card.style.display='block';
+  document.getElementById('reset-count').textContent=pend.length;
+  tb.innerHTML=pend.map(([id,r])=>`<tr>
+    <td><strong>${esc(r.nome)}</strong></td>
+    <td style="font-size:.8rem">${esc(r.email)}</td>
+    <td>${(r.siglas||[]).map(x=>'<span class="badge b-gray">'+esc(x)+'</span>').join(' ')||'—'}</td>
+    <td style="font-size:.78rem">${r.createdAt?new Date(r.createdAt).toLocaleString('pt-BR'):'—'}</td>
+    <td><div class="tda">
+      <button class="btn bv btn-sm" onclick="gerarSenhaTemporaria('${id}')">🔑 Gerar senha temporária</button>
+      <button class="btn br btn-sm" onclick="descartarPedidoSenha('${id}')">Descartar</button>
+    </div></td></tr>`).join('');
+  if(avisar){ toast(pend.length+' gestor(es) aguardando nova senha — veja em Cadastros › Gestores.','warn'); }
+}
+function _gerarSenhaTemp(){
+  const alfa='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const arr=new Uint32Array(8); (window.crypto||window.msCrypto).getRandomValues(arr);
+  return Array.from(arr,n=>alfa[n%alfa.length]).join('');
+}
+async function gerarSenhaTemporaria(reqId){
+  const r=_resetReqs[reqId]; if(!r) return;
+  const email=_normEmail(r.email);
+  if(!confirm('Gerar uma senha temporária para '+(r.nome||email)+'?\n\nA senha atual será substituída para todos os vínculos deste e-mail.')) return;
+  try{
+    // Usa os registros atuais do Firebase (não o cache do navegador)
+    let fresh=null; try{ fresh=await dbGet('gestores'); }catch(e){}
+    if(fresh&&typeof fresh==='object'&&Object.keys(fresh).length) mergeGestoresFresh(fresh);
+    const alvo=Object.values(gestoresData).filter(g=>g&&g.email&&_normEmail(g.email)===email);
+    if(!alvo.length){ toast('Nenhum gestor encontrado com este e-mail.','err'); return; }
+    const tmp=_gerarSenhaTemp();
+    const agora=Date.now();
+    for(const g of alvo){
+      const novo={...g, senha:tmp, senhaTemporaria:true, updatedAt:agora};
+      delete novo.id;
+      await dbSet('gestores/'+g.id, novo, {throwOnFail:true});
+      const lido=await dbGet('gestores/'+g.id);
+      if(!lido||lido.senha!==tmp) throw new Error('sincronização não confirmada');
+      gestoresData[g.id]={id:g.id,...lido};
+    }
+    await dbSet('resetRequests/'+reqId, {...r,status:'atendida',atendidaEm:agora,atendidaPor:(currentUser&&currentUser.nome)||'COPEN-FT'});
+    await logAudit('senha_temporaria', r.nome||email, 'senha', '••••', '••••');
+    document.getElementById('stmp-info').textContent='Gestor: '+(r.nome||'')+' — '+email;
+    document.getElementById('stmp-pass').textContent=tmp;
+    const assunto='Plataforma PEN — senha temporária de acesso';
+    const corpo='Olá, '+(r.nome||'')+'.\n\nRecebemos sua solicitação de nova senha na Plataforma PEN (FT/UFAM).\n\nSenha temporária: '+tmp+'\n\nNo primeiro acesso você será solicitado(a) a criar uma senha pessoal.\n\nAtenciosamente,\nCOPEN-FT';
+    document.getElementById('stmp-mail').href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
+    document.getElementById('modal-senha-temp').classList.add('open');
+    renderCadGestores();
+    renderResetRequests();
+  }catch(e){
+    toast('Não foi possível confirmar a gravação no servidor. Nada foi concluído — verifique a conexão e tente de novo.','err');
+  }
+}
+function copiarSenhaTemp(){
+  const t=document.getElementById('stmp-pass').textContent;
+  const ok=()=>toast('Senha copiada.','ok');
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok).catch(()=>{}); }
+  else{ const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}ta.remove(); }
+}
+async function descartarPedidoSenha(reqId){
+  const r=_resetReqs[reqId]; if(!r) return;
+  if(!confirm('Descartar a solicitação de '+(r.nome||r.email)+'? A senha dele não será alterada.')) return;
+  try{ await dbSet('resetRequests/'+reqId, {...r,status:'descartada',descartadaEm:Date.now()}, {throwOnFail:true}); }
+  catch(e){ toast('Não foi possível descartar agora. Tente novamente.','err'); return; }
+  renderResetRequests();
+}
+
+// ---------- Gestor: troca obrigatória após senha temporária ----------
+function abrirTrocaObrigatoria(){
+  ['trc-nova','trc-conf'].forEach(i=>{const el=document.getElementById(i); if(el) el.value='';});
+  document.getElementById('trc-err').textContent='';
+  const b=document.getElementById('trc-btn'); if(b){b.disabled=false;b.textContent='💾 Salvar nova senha';}
+  document.getElementById('modal-troca-obrig').classList.add('open');
+}
+function sairTrocaObrigatoria(){
+  document.getElementById('modal-troca-obrig').classList.remove('open');
+  doLogout();
+}
+async function salvarTrocaObrigatoria(){
+  const err=document.getElementById('trc-err'); err.textContent='';
+  const nova=document.getElementById('trc-nova').value.trim();
+  const conf=document.getElementById('trc-conf').value.trim();
+  if(nova.length<6){err.textContent='A nova senha deve ter ao menos 6 caracteres.';return;}
+  if(nova!==conf){err.textContent='As senhas não conferem.';return;}
+  if(!currentUser||currentUser.role!=='gestor'){return;}
+  const btn=document.getElementById('trc-btn'); btn.disabled=true; btn.textContent='Salvando…';
+  try{
+    const ids=currentUser.ids||[currentUser.id];
+    const agora=Date.now();
+    for(const id of ids){
+      let g=null; try{ g=await dbGet('gestores/'+id); }catch(e){}
+      if(!g||typeof g!=='object') g=gestoresData[id];
+      if(!g) continue;
+      if(nova===String(g.senha==null?'':g.senha).trim()){ err.textContent='Escolha uma senha diferente da temporária.'; btn.disabled=false; btn.textContent='💾 Salvar nova senha'; return; }
+      const novo={...g, senha:nova, senhaTemporaria:false, updatedAt:agora};
+      delete novo.id;
+      await dbSet('gestores/'+id, novo, {throwOnFail:true});
+      const lido=await dbGet('gestores/'+id);
+      if(!lido||lido.senha!==nova) throw new Error('sincronização não confirmada');
+      gestoresData[id]={id,...lido};
+    }
+    await logAudit('alterar_senha', currentUser.nome, 'senha', '••••', '••••');
+    document.getElementById('modal-troca-obrig').classList.remove('open');
+    toast('Senha criada com sucesso! Use-a nos próximos acessos.','ok');
+  }catch(e){
+    err.textContent='Não foi possível confirmar a gravação no servidor. Verifique a conexão e tente novamente.';
+    btn.disabled=false; btn.textContent='💾 Salvar nova senha';
+  }
+}
 
 // ═══════════════════════ ENSALAR ═══════════════════════
 // Storage key: ensalar/{sigla}/{anosem}/{rowId}
