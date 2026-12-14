@@ -753,7 +753,7 @@ tbody tr:hover td{background:#f4f9f6}
 <button class="btn" onclick="copenManutencao()"
   title="Recuperar locais, ver conflitos e desfazer alterações"
   style="background:#dcfce7;color:#14532d;border:1.5px solid #86efac;font-weight:700;font-size:.79rem">🛟 Recuperação</button>
-<button class="btn" onclick="gerarHTMLEnsalamentoGeral('github')" title="Atualiza no GitHub a HTML pública do ensalamento geral (arquivo único, sempre o mesmo)"
+<button class="btn" onclick="atualizarHTMLGeral()" title="Atualiza no GitHub, de uma só vez, a HTML geral do ensalamento e a página de ocupação dos espaços (arquivos únicos, sempre os mesmos)"
   style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;font-weight:700;font-size:.79rem">🔄 ATUALIZAR A HTML GERAL</button>
 <button class="btn be" id="cens-btn-add" onclick="copenEnsalarAddRow()" style="display:none">➕ NOVA DISCIPLINA</button>
 <!-- Diretrizes (shared dropdown) -->
@@ -1287,7 +1287,7 @@ tbody tr:hover td{background:#f4f9f6}
 <div class="chdr">
 <div class="ctitle"><span class="cico ci-am">🚀</span> Publicação automática no GitHub</div>
 </div>
-<p style="font-size:.82rem;color:var(--t3);margin-bottom:.8rem">Permite que os botões <b>Atualizar a HTML geral</b> (Ensalar) e <b>Atualizar HTML no GitHub</b> (Relatórios › Ocupação por Turno) gravem a página direto no repositório, sem baixar e subir arquivos. O token fica <b>somente neste navegador</b>: não vai para o banco de dados nem para as páginas geradas.</p>
+<p style="font-size:.82rem;color:var(--t3);margin-bottom:.8rem">Permite que o botão <b>Atualizar a HTML geral</b> (aba Ensalar) grave as páginas direto no GitHub, sem baixar e subir arquivos: a HTML geral do ensalamento e a página de ocupação dos espaços, de uma só vez. O token fica <b>somente neste navegador</b>: não vai para o banco de dados nem para as páginas geradas.</p>
 <div class="fg"><label>Token de acesso do GitHub (fine-grained)</label><input id="cfg-gh-token" type="password" placeholder="github_pat_…" autocomplete="new-password"/></div>
 <div id="cfg-gh-status" style="font-size:.78rem;color:var(--t3);margin:-.2rem 0 .7rem"></div>
 <details style="margin:.2rem 0 .9rem;font-size:.8rem;color:var(--t3)"><summary style="cursor:pointer;font-weight:700">Como criar o token (1x)</summary>
@@ -1298,13 +1298,13 @@ tbody tr:hover td{background:#f4f9f6}
 <li><b>Permissions › Repository permissions › Contents:</b> <code>Read and write</code>. Nenhuma outra permissão.</li>
 <li>Clique em <b>Generate token</b>, copie o texto (começa com <code>github_pat_</code>), cole acima e clique em Salvar. Se a organização exigir aprovação do token, um administrador precisa aprová-lo.</li>
 </ol></details>
-<div style="font-weight:700;font-size:.82rem;margin:.2rem 0 .3rem">Ensalamento geral (botão na aba Ensalar)</div>
+<div style="font-weight:700;font-size:.82rem;margin:.2rem 0 .3rem">Ensalamento geral</div>
 <div class="fgrid">
 <div class="fg"><label>Repositório</label><input id="cfg-gh-e-repo" placeholder="Ftufam/PlataformaPEN" autocomplete="off"/></div>
 <div class="fg"><label>Arquivo (nome fixo)</label><input id="cfg-gh-e-path" placeholder="ensalamento.html" autocomplete="off"/></div>
 <div class="fg"><label>Ramo</label><input id="cfg-gh-e-ramo" placeholder="main" autocomplete="off"/></div>
 </div>
-<div style="font-weight:700;font-size:.82rem;margin:.5rem 0 .3rem">Ocupação dos espaços (Relatórios › Ocupação por Turno)</div>
+<div style="font-weight:700;font-size:.82rem;margin:.5rem 0 .3rem">Ocupação dos espaços (atualizada junto, pelo mesmo botão)</div>
 <div class="fgrid">
 <div class="fg"><label>Repositório</label><input id="cfg-gh-o-repo" placeholder="Ftufam/COPEN-FT_Ocupacao…" autocomplete="off"/></div>
 <div class="fg"><label>Arquivo (nome fixo)</label><input id="cfg-gh-o-path" placeholder="index.html" autocomplete="off"/></div>
@@ -3965,13 +3965,7 @@ function relRenderOcupacao(rows){
   const _btnsExport = (_p === 'g') ? '' :
     `<button class="btn" onclick="relOcupacaoExcel()" title="Baixar a ocupação em planilha Excel"
        style="background:#e8f5e9;color:#1b5e20;border:1.5px solid #a5d6a7;font-weight:700;font-size:.76rem;margin-left:.5rem">
-       📊 Baixar Excel</button>
-     <button class="btn" onclick="relOcupacaoHTMLFile('github')" title="Atualiza no GitHub a HTML interativa da ocupação (arquivo único, sempre o mesmo)"
-       style="background:#ede9fe;color:#5b21b6;border:1.5px solid #c4b5fd;font-weight:700;font-size:.76rem;margin-left:.4rem">
-       🔄 Atualizar HTML no GitHub</button>
-     <button class="btn" onclick="relOcupacaoHTMLFile('download')" title="Baixar uma cópia da página interativa (sem publicar)"
-       style="background:#e3f2fd;color:#0d47a1;border:1.5px solid #90caf9;font-weight:700;font-size:.76rem;margin-left:.4rem">
-       🖥️ Baixar HTML interativo</button>`;
+       📊 Baixar Excel</button>`;
   const controls=`<div class="fwrap" style="margin-bottom:.75rem"><label style="font-weight:600;margin-right:.4rem">TURNO:</label><select id="${_turnoId}" onchange="${_ocupAction}" style="font-size:.8rem;padding:.35rem .7rem;border:1.5px solid var(--bd);border-radius:7px"><option ${turno==='Todos'?'selected':''}>Todos</option><option ${turno==='Matutino'?'selected':''}>Matutino</option><option ${turno==='Vespertino'?'selected':''}>Vespertino</option><option ${turno==='Noturno'?'selected':''}>Noturno</option></select>${_btnsExport}</div>`;
   if(!slots.length||!locais.length){relEl('rel-output').innerHTML=controls+relOccTable(['Local','TaxaOc','Capacidade'],[]);return;}
   const header=['Local','TaxaOc','Capacidade'].concat(slots);
@@ -4280,8 +4274,9 @@ function _ensUnicos(arr, campo){
 
 // modo 'github' (padrão): atualiza o arquivo único no GitHub, usando o semestre vigente.
 // modo 'download': cópia local, com escolha do semestre (uso excepcional).
-async function gerarHTMLEnsalamentoGeral(modo){
+async function gerarHTMLEnsalamentoGeral(modo, mudo){
   modo = (modo === 'download') ? 'download' : 'github';
+  var _retorno = null;
   try{
     if(!(typeof currentUser!=='undefined' && currentUser && currentUser.role==='copen')){
       toast('Recurso exclusivo da COPEN-FT.','err'); return;
@@ -4489,8 +4484,9 @@ async function gerarHTMLEnsalamentoGeral(modo){
       _ocupCaixaPublicar(nomeArq, 'Ensalamento Geral · ' + semestre + ' · ' + ver, url);
       toast('Ensalamento geral gerado: ' + nomeArq + ' · ' + semestre + ' - ' + ver + ' · ' + resumo, 'ok');
     }else{
-      var rp = await _ghPublicarUI('ensal', html, 'Ensalamento geral ' + semestre + ' · ' + ver, nomeArq);
-      if(rp && rp.ok) toast('Ensalamento geral atualizado: ' + semestre + ' - ' + ver + ' · ' + resumo, 'ok');
+      var rp = await _ghPublicarUI('ensal', html, 'Ensalamento geral ' + semestre + ' · ' + ver, nomeArq, mudo);
+      _retorno = { res:rp, html:html, nomeArq:nomeArq, semestre:semestre, ver:ver, resumo:resumo };
+      if(!mudo && rp && rp.ok) toast('Ensalamento geral atualizado: ' + semestre + ' - ' + ver + ' · ' + resumo, 'ok');
     }
     var semCoord = dados.filter(function(r){ return !r.LAT || !r.LONG; }).length;
     if(semCoord){
@@ -4499,9 +4495,11 @@ async function gerarHTMLEnsalamentoGeral(modo){
     }
     if(typeof logAudit==='function')
       logAudit('exportar_historico','Ensalamento geral ' + semestre,'html','',ver);
+    return _retorno;
   }catch(e){
     console.warn('gerarHTMLEnsalamentoGeral:', e);
     toast('Não foi possível gerar o HTML do ensalamento geral.','err');
+    return { res:{ ok:false, motivo:'Não foi possível gerar a HTML do ensalamento geral.' } };
   }
 }
 
@@ -4649,18 +4647,21 @@ function _ghModal(titulo, sub, corpo, botoes){
 }
 // Publica e mostra o resultado. Em qualquer falha, oferece baixar o arquivo
 // para subir à mão — o trabalho de gerar a página nunca se perde.
-async function _ghPublicarUI(chave, html, rotulo, nomeCopia){
-  if(_ghOcupado){ toast('Já há uma publicação em andamento. Aguarde.','warn'); return { ok:false }; }
+async function _ghPublicarUI(chave, html, rotulo, nomeCopia, mudo){
+  if(_ghOcupado){ if(!mudo) toast('Já há uma publicação em andamento. Aguarde.','warn'); return { ok:false, motivo:'Já há uma publicação em andamento.' }; }
   _ghOcupado = true;
   var res;
   try{
-    toast('Publicando no GitHub… aguarde alguns segundos.','ok');
+    if(!mudo) toast('Publicando no GitHub… aguarde alguns segundos.','ok');
     res = await _ghPublicar(chave, html, 'Atualiza ' + rotulo + ' (Plataforma PEN)');
   }catch(e){ res = { ok:false, motivo:'Erro inesperado: ' + ((e && e.message) || e) }; }
   _ghOcupado = false;
   var baixar = { rotulo:'Baixar cópia (.html)', acao:function(){ _ghBaixar(html, nomeCopia); } };
   if(res.ok){
-    try{ dbSet('config/publicacao/' + chave + '/ultimo', { quando:Date.now(), rotulo:rotulo }); }catch(e){}
+    try{ await dbSet('config/publicacao/' + chave + '/ultimo', { quando:Date.now(), rotulo:rotulo }); }catch(e){}
+  }
+  if(mudo) return res;
+  if(res.ok){
     _ghModal('✅ Página atualizada no GitHub', esc(rotulo),
       '<div style="background:#f0f7f4;border:1px solid #cfe6dd;border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem">'
       + '<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:#557;font-weight:800">'
@@ -4690,6 +4691,67 @@ async function _ghPublicarUI(chave, html, rotulo, nomeCopia){
   }
   return res;
 }
+
+// ── Botão único (aba Ensalar): atualiza TUDO no GitHub com um clique ──────────
+// 1) página de ocupação dos espaços; 2) HTML geral do ensalamento (que passa a
+// apontar para a ocupação recém-publicada). Cada uma é um arquivo único.
+var _ghLote = false;
+async function atualizarHTMLGeral(){
+  if(!(typeof currentUser!=='undefined' && currentUser && currentUser.role==='copen')){
+    toast('Recurso exclusivo da COPEN-FT.','err'); return; }
+  if(_ghLote || _ghOcupado){ toast('Já há uma atualização em andamento. Aguarde.','warn'); return; }
+  _ghLote = true;
+  try{
+    toast('Atualizando as páginas no GitHub… aguarde alguns segundos.','ok');
+    var oc = null, en = null;
+    try{ oc = await relOcupacaoHTMLFile('github', true); }catch(e){ oc = null; }
+    try{ en = await gerarHTMLEnsalamentoGeral('github', true); }catch(e){ en = null; }
+    var falha = { res:{ ok:false, motivo:'Não foi possível gerar a página (veja o aviso exibido na tela).' } };
+    oc = oc || falha; en = en || falha;
+    var itens = [ ['Ensalamento geral', en], ['Ocupação dos espaços', oc] ];
+    var todosOk = itens.every(function(x){ return x[1].res && x[1].res.ok; });
+    var nenhumOk = itens.every(function(x){ return !(x[1].res && x[1].res.ok); });
+    var corpo = '';
+    itens.forEach(function(x){
+      var r = x[1].res || { ok:false, motivo:'Sem resposta.' };
+      corpo += '<div style="border:1px solid ' + (r.ok ? '#cfe6dd' : '#fed7aa') + ';background:' + (r.ok ? '#f0f7f4' : '#fff7ed')
+        + ';border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem">'
+        + '<div style="font-weight:800">' + (r.ok ? '✅ ' : '⚠️ ') + esc(x[0]) + '</div>'
+        + (r.ok
+          ? '<div style="font-size:.78rem;color:#557;margin-top:.15rem">' + (r.criado ? 'Arquivo criado' : 'Arquivo substituído')
+            + ' em ' + esc(r.cfg.repo) + ' › <span style="font-family:monospace">' + esc(r.cfg.caminho) + '</span></div>'
+            + '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" style="color:#0b4f6c;word-break:break-all;font-size:.82rem">'
+            + esc(r.url) + '</a>'
+          : '<div style="font-size:.82rem;margin-top:.15rem">' + esc(r.motivo || 'Falha desconhecida.') + '</div>')
+        + '</div>';
+    });
+    if(!todosOk){
+      var semToken = itens.some(function(x){ return x[1].res && x[1].res.semToken; });
+      corpo += semToken
+        ? '<p style="margin:.4rem 0 0;font-size:.82rem">Crie o token uma única vez em <b>Configurações › Publicação automática no GitHub</b> (há um passo a passo lá).</p>'
+        : '<p style="margin:.4rem 0 0;font-size:.82rem">O que falhou não foi alterado no GitHub. Você pode baixar o arquivo e subi-lo manualmente.</p>';
+    }else{
+      corpo += '<p style="margin:.4rem 0 0;font-size:.8rem;color:#556">O GitHub Pages leva de 1 a 2 minutos para refletir a mudança. '
+        + 'Depois, abra a página e aperte <b>Ctrl+F5</b> para ignorar o cache.</p>';
+    }
+    var bts = [];
+    itens.forEach(function(x){
+      var it = x[1];
+      if(it.html && !(it.res && it.res.ok)) bts.push({ rotulo:'Baixar ' + x[0].toLowerCase() + ' (.html)',
+        acao:function(){ _ghBaixar(it.html, it.nomeArq || 'pagina.html'); } });
+    });
+    if(!todosOk && itens.some(function(x){ return x[1].res && (x[1].res.semToken || x[1].res.config); }))
+      bts.push({ rotulo:'Abrir Configurações', acao:function(){ try{ showArea('cfg'); }catch(e){} } });
+    if(en.res && en.res.ok) bts.push({ rotulo:'Abrir página geral', acao:function(){ window.open(en.res.url, '_blank'); } });
+    bts.push({ rotulo:'Fechar', primario:true });
+    var ver = (en.ver || oc.ver || '');
+    _ghModal(todosOk ? '✅ Páginas atualizadas no GitHub' : (nenhumOk ? '⚠️ Não foi possível atualizar o GitHub' : '⚠️ Atualização parcial'),
+      esc((en.semestre || oc.semestre || '') + (ver ? ' · ' + ver : '')), corpo, bts);
+    if(typeof logAudit==='function' && !nenhumOk){
+      try{ logAudit('exportar_historico','Páginas públicas no GitHub','html','',ver); }catch(e){} }
+  }finally{ _ghLote = false; }
+}
+
 // Escolhe o ciclo vigente sem perguntar: o semestre corrente do cronograma,
 // ou o mais recente que tenha registros no ensalamento da COPEN-FT.
 function _ocupSemestreVigente(opcoes){
@@ -5328,10 +5390,12 @@ function _ocupPainelId(semestre, versao){
 
 // modo 'download' (padrão): baixa o arquivo, com escolha do semestre.
 // modo 'github': atualiza o arquivo único no GitHub, usando o semestre vigente.
-async function relOcupacaoHTMLFile(modo){
+async function relOcupacaoHTMLFile(modo, mudo){
   modo = (modo === 'github') ? 'github' : 'download';
+  var _retorno = null;
+  // No modo 'download' o recorte da tela é exigido; ao publicar, a página é montada direto do ensalamento.
   var d = window._relOcupData;
-  if(!d || !d.rows || !d.rows.length){
+  if(modo === 'download' && (!d || !d.rows || !d.rows.length)){
     toast('Nenhum dado de ocupação para exportar.','err'); return;
   }
   try{
@@ -5436,8 +5500,9 @@ async function relOcupacaoHTMLFile(modo){
       _ocupCaixaPublicar(nomeArq, 'Ocupação dos Espaços · ' + _semAtual + ' · ' + ver, url);
       toast('Painel gerado: ' + nomeArq + ' · ' + _semAtual + (ver ? ' - ' + ver : '') + ' · ' + _resumoOc, 'ok');
     }else{
-      var rp = await _ghPublicarUI('ocup', html, 'Ocupação dos espaços ' + _semAtual + (ver ? ' · ' + ver : ''), nomeArq);
-      if(rp && rp.ok) toast('Ocupação atualizada: ' + _semAtual + (ver ? ' - ' + ver : '') + ' · ' + _resumoOc, 'ok');
+      var rp = await _ghPublicarUI('ocup', html, 'Ocupação dos espaços ' + _semAtual + (ver ? ' · ' + ver : ''), nomeArq, mudo);
+      _retorno = { res:rp, html:html, nomeArq:nomeArq, semestre:_semAtual, ver:ver, resumo:_resumoOc };
+      if(!mudo && rp && rp.ok) toast('Ocupação atualizada: ' + _semAtual + (ver ? ' - ' + ver : '') + ' · ' + _resumoOc, 'ok');
     }
     var _ign = Object.keys(window._ocupIgnorados || {});
     if(_ign.length){
@@ -5463,9 +5528,11 @@ async function relOcupacaoHTMLFile(modo){
         + _semCad.slice(0,5).join(' · ') + (_semCad.length > 5 ? ' …' : '')
         + ' — vale cadastrá-los para padronizar nome e capacidade.', 'warn');
     }
+    return _retorno;
   }catch(e){
     console.warn('relOcupacaoHTMLFile:', e);
     toast('Não foi possível gerar o painel HTML.','err');
+    return { res:{ ok:false, motivo:'Não foi possível gerar a página de ocupação.' } };
   }
 }
 
@@ -10079,7 +10146,7 @@ function copenRecuperarLocais(){
     fr.onload = function(){
       var lido = _recLerPainel(String(fr.result || ''));
       if (!lido){ alert('Não consegui ler este arquivo.\n\nEnvie o index.html gerado pelo painel '
-        + '"Ocupação dos Espaços" (Relatórios › Ocupação por Turno › Gerar HTML interativo).'); return; }
+        + '"Ocupação dos Espaços" (aba Ensalar › Atualizar a HTML geral).'); return; }
       var divs = _recDivergencias(lido.mapa);
       _recMostrar(divs, lido.gerado);
     };
